@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ITS - International Society | Esports Community</title>
+  <!-- Library Resmi Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-dark: #09090b;
+      --bg-card: #121216;
+      --bg-input: #1a1a20;
+      --red-primary: #e60000;
+      --red-hover: #ff1a1a;
+      --white: #ffffff;
+      --gray-text: #a1a1aa;
+      --border-color: #27272a;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--white);
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .text-red {
+      color: var(--red-primary);
+    }
+
+    /* NAVBAR */
+    .navbar {
+      background-color: rgba(9, 9, 11, 0.96);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      padding: 0.75rem 0;
+      backdrop-filter: blur(8px);
+    }
+
+    .nav-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--white);
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    .nav-logo {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--red-primary);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.62rem;
+      color: var(--red-primary);
+      letter-spacing: 1.3px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--gray-text);
+      padding: 0.5rem 1.1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      transition: all 0.25s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--white);
+      background-color: var(--bg-input);
+    }
+
+    .nav-btn.active {
+      color: var(--white);
+      background-color: var(--red-primary);
+    }
+
+    /* TOMBOL HAMBURGER MOBILE */
+    .menu-toggle {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      width: 40px;
+      height: 40px;
+      padding: 8px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .menu-toggle span {
+      display: block;
+      width: 100%;
+      height: 2px;
+      background-color: var(--white);
+      border-radius: 2px;
+      transition: all 0.25s ease;
+    }
+
+    .menu-toggle.active {
+      border-color: var(--red-primary);
+    }
+
+    .menu-toggle.active span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+
+    .menu-toggle.active span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .menu-toggle.active span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    /* PAGE SWITCHING */
+    .page {
+      display: none;
+      flex: 1;
+    }
+
+    .page.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* HERO SECTION */
+    .hero {
+      padding: 4.5rem 0;
+      text-align: center;
+      background: radial-gradient(circle at center, rgba(230, 0, 0, 0.14) 0%, rgba(9, 9, 11, 1) 70%);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .hero-logo-wrapper {
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-logo {
+      width: 170px;
+      height: 170px;
+      object-fit: cover;
+      border-radius: 18px;
+      border: 2px solid var(--red-primary);
+      box-shadow: 0 0 30px rgba(230, 0, 0, 0.35);
+    }
+
+    .hero h1 {
+      font-size: 2.6rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      margin-bottom: 0.8rem;
+    }
+
+    .hero-tagline {
+      max-width: 650px;
+      margin: 0 auto 2rem;
+      color: var(--gray-text);
+      font-size: 1.05rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* BUTTONS */
+    .btn-primary,
+    .btn-secondary {
+      padding: 0.75rem 1.5rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.25s ease;
+      display: inline-block;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background-color: var(--red-primary);
+      color: var(--white);
+      border: 1px solid var(--red-primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--red-hover);
+      box-shadow: 0 4px 15px rgba(230, 0, 0, 0.4);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-input);
+      color: var(--white);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--red-primary);
+      color: var(--white);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .full-width {
+      width: 100%;
+    }
+
+    /* FEATURES SECTION */
+    .features {
+      padding: 4rem 0;
+    }
+
+    .section-title {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+      text-align: center;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2.5rem;
+    }
+
+    .feature-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-top: 3px solid var(--red-primary);
+      padding: 1.8rem;
+      border-radius: 10px;
+    }
+
+    .feature-card h3 {
+      margin-bottom: 0.6rem;
+      font-size: 1.15rem;
+    }
+
+    .feature-card p {
+      color: var(--gray-text);
+      font-size: 0.95rem;
+    }
+
+    /* ROSTER SECTION */
+    .roster-section {
+      padding: 3rem 0 4.5rem;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .section-header p {
+      color: var(--gray-text);
+    }
+
+    .config-warning {
+      background-color: rgba(230, 0, 0, 0.15);
+      border: 1px solid var(--red-primary);
+      color: #ffcccc;
+      padding: 1rem 1.2rem;
+      border-radius: 8px;
+      margin-bottom: 1.8rem;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .forms-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .card-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.6rem;
+    }
+
+    .card-box h3 {
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--white);
+      font-size: 1.15rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.4rem;
+      font-size: 0.85rem;
+      color: var(--gray-text);
+      font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      color: var(--white);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: var(--red-primary);
+    }
+
+    /* TEAM BADGES */
+    .team-list-preview {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .team-list-preview h4 {
+      font-size: 0.9rem;
+      color: var(--gray-text);
+      margin-bottom: 0.7rem;
+    }
+
+    .badges-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .team-badge {
+      background-color: var(--bg-input);
+      border: 1px solid var(--red-primary);
+      color: var(--white);
+      padding: 0.3rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .delete-team-btn {
+      background: none;
+      border: none;
+      color: var(--red-primary);
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+
+    .delete-team-btn:hover {
+      color: var(--white);
+    }
+
+    /* ROSTER DISPLAY & TABLE */
+    .roster-display-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .filter-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-box select {
+      padding: 0.5rem 0.9rem;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--white);
+      border-radius: 6px;
+      outline: none;
+    }
+
+    .btn-refresh {
+      padding: 0.5rem 0.9rem;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--white);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .btn-refresh:hover {
+      border-color: var(--red-primary);
+    }
+
+    .roster-teams-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 1.8rem;
+    }
+
+    .team-roster-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .team-card-header {
+      background: linear-gradient(90deg, rgba(230, 0, 0, 0.22) 0%, rgba(18, 18, 22, 1) 100%);
+      padding: 1rem 1.4rem;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .team-card-header h4 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .member-count {
+      background-color: var(--red-primary);
+      color: var(--white);
+      font-size: 0.78rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 0.85rem 1.2rem;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    th {
+      background-color: #16161b;
+      color: var(--gray-text);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      letter-spacing: 0.5px;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background-color: rgba(255, 255, 255, 0.02);
+    }
+
+    .role-pill {
+      background-color: rgba(230, 0, 0, 0.15);
+      color: #ff4d4d;
+      border: 1px solid rgba(230, 0, 0, 0.4);
+      padding: 0.22rem 0.6rem;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .btn-delete-member {
+      background-color: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--gray-text);
+      padding: 0.3rem 0.6rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.2s;
+    }
+
+    .btn-delete-member:hover {
+      background-color: var(--red-primary);
+      border-color: var(--red-primary);
+      color: var(--white);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem;
+      color: var(--gray-text);
+      font-size: 0.92rem;
+    }
+
+    /* TOOLS / DRAFT PICK SIMULATOR */
+    .tools-section {
+      padding: 3rem 0 4.5rem;
+    }
+
+    .tools-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tools-title {
+      text-align: left;
+    }
+
+    .tools-desc {
+      color: var(--gray-text);
+      font-size: 0.95rem;
+    }
+
+    .iframe-container {
+      width: 100%;
+      height: 78vh;
+      min-height: 620px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--red-primary);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 0 25px rgba(230, 0, 0, 0.18);
+    }
+
+    .iframe-container iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    /* FOOTER */
+    .footer {
+      background-color: #060608;
+      border-top: 1px solid var(--border-color);
+      margin-top: auto;
+    }
+
+    .footer-content {
+      padding: 2.2rem 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .footer-logo {
+      width: 54px;
+      height: 54px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--red-primary);
+    }
+
+    .footer-brand h4 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .footer-brand p {
+      font-size: 0.85rem;
+      color: var(--gray-text);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .footer-links a {
+      color: var(--gray-text);
+      text-decoration: none;
+      font-size: 0.92rem;
+      transition: color 0.2s;
+      cursor: pointer;
+    }
+
+    .footer-links a:hover {
+      color: var(--red-primary);
+    }
+
+    .footer-bottom {
+      border-top: 1px solid var(--border-color);
+      text-align: center;
+      padding: 1rem 0;
+      font-size: 0.82rem;
+      color: var(--gray-text);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 850px) {
+      .forms-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .menu-toggle {
+        display: flex;
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background-color: #0d0d10;
+        border-bottom: 1px solid var(--red-primary);
+        flex-direction: column;
+        align-items: stretch;
+        padding: 0.85rem 5%;
+        gap: 8px;
+        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.75);
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .nav-btn {
+        width: 100%;
+        text-align: left;
+        padding: 0.75rem 1rem;
+        font-size: 0.95rem;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      .hero h1 {
+        font-size: 1.9rem;
+      }
+      .brand-sub {
+        font-size: 0.55rem;
+        letter-spacing: 0.8px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER & NAVIGASI -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="#home" class="brand" onclick="switchPage('home'); return false;">
+        <img src="its-logo.jpeg" alt="ITS Logo" class="nav-logo">
+        <div class="brand-text">
+          <span class="brand-title">ITS</span>
+          <span class="brand-sub">INTERNATIONAL SOCIETY</span>
+        </div>
+      </a>
+
+      <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Toggle Menu" onclick="toggleMobileMenu()">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="nav-links" id="nav-links">
+        <button type="button" class="nav-btn active" id="btn-home" onclick="switchPage('home')">Home</button>
+        <button type="button" class="nav-btn" id="btn-roster" onclick="switchPage('roster')">Roster & Team</button>
+        <button type="button" class="nav-btn" id="btn-tools" onclick="switchPage('tools')">Draft Tools</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HALAMAN HOME -->
+  <main id="page-home" class="page active">
+    <section class="hero">
+      <div class="container hero-content">
+        <div class="hero-logo-wrapper">
+          <img src="its-logo.jpeg" alt="ITS Hero Logo" class="hero-logo">
+        </div>
+        <h1>WELCOME TO <span class="text-red">ITS</span> COMMUNITY</h1>
+        <p class="hero-tagline">INTERNATIONAL SOCIETY — Tempat berkumpulnya para player kompetitif, membangun tim solid, dan mendominasi arena.</p>
+        <div class="hero-actions">
+          <button type="button" class="btn-primary" onclick="switchPage('roster')">Gabung Roster Sekarang</button>
+          <button type="button" class="btn-secondary" onclick="switchPage('tools')">Simulasi Draft Pick</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="features">
+      <div class="container">
+        <h2 class="section-title">DIVISI & <span class="text-red">KEUNGGULAN</span></h2>
+        <div class="feature-grid">
+          <div class="feature-card">
+            <h3>Manajemen Team Fleksibel</h3>
+            <p>Buat nama tim baru sesuai kebutuhan skuadmu atau pilih tim yang sudah tersedia untuk mendaftar sebagai roster resmi.</p>
+          </div>
+          <div class="feature-card">
+            <h3>5 Role Lengkap</h3>
+            <p>Mendukung pembagian peran kompetitif mulai dari Clash Lane, Jungle, Mid Lane, Farm Lane, hingga Roam.</p>
+          </div>
+          <div class="feature-card">
+            <h3>Draft Pick Simulator</h3>
+            <p>Latih komposisi ban & pick hero bersama tim sebelum bertanding di scrim maupun turnamen resmi.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- HALAMAN ROSTER & TEAM -->
+  <main id="page-roster" class="page">
+    <section class="roster-section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">TEAM & <span class="text-red">ROSTER</span> KOMUNITAS</h2>
+          <p>Data tersimpan secara online. Buat nama team baru jika belum ada, lalu daftarkan dirimu ke team pilihanmu.</p>
+        </div>
+
+        <div id="config-warning" class="config-warning">
+          <strong>Perhatian:</strong> <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code> belum diisi di dalam file HTML. Silakan isi kredensial Supabase terlebih dahulu agar data bisa tersimpan online.
+        </div>
+
+        <!-- FORMULIR BUAT TEAM & GABUNG ROSTER -->
+        <div class="forms-grid">
+          <!-- Form 1: Buat Team Baru -->
+          <div class="card-box">
+            <h3>1. Buat Team Baru</h3>
+            <form id="form-team">
+              <div class="form-group">
+                <label for="team-name">Nama Team</label>
+                <input type="text" id="team-name" placeholder="Contoh: ITS Alpha / ITS Phoenix" required>
+              </div>
+              <button type="submit" id="btn-submit-team" class="btn-secondary full-width">+ Tambah Team</button>
+            </form>
+            <div class="team-list-preview">
+              <h4>Daftar Team Aktif:</h4>
+              <div id="active-teams-badges" class="badges-container">
+                <span style="color:#a1a1aa; font-size:0.85rem;">Memuat daftar team...</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form 2: Pendaftaran Roster -->
+          <div class="card-box">
+            <h3>2. Daftar / Gabung Roster</h3>
+            <form id="form-roster">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="select-team">Pilih Team</label>
+                  <select id="select-team" required>
+                    <option value="">-- Memuat Team --</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="select-role">Role</label>
+                  <select id="select-role" required>
+                    <option value="">-- Pilih Role --</option>
+                    <option value="Clash Lane">Clash Lane</option>
+                    <option value="Jungle">Jungle</option>
+                    <option value="Mid Lane">Mid Lane</option>
+                    <option value="Farm Lane">Farm Lane</option>
+                    <option value="Roam">Roam</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="nickname">Nick Name</label>
+                  <input type="text" id="nickname" placeholder="Contoh : Radenz Ganteng" required>
+                </div>
+                <div class="form-group">
+                  <label for="uid">UID</label>
+                  <input type="text" id="uid" placeholder="Contoh: 2328653859623548467" required>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="game-id">ID</label>
+                  <input type="text" id="game-id" placeholder="Contoh : he3Du8" required>
+                </div>
+                <div class="form-group">
+                  <label for="no-wa">No WA</label>
+                  <input type="tel" id="no-wa" placeholder="Contoh: 081234567890" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="discord-id">Discord ID</label>
+                <input type="text" id="discord-id" placeholder="Contoh: radenzganteng" required>
+              </div>
+
+              <button type="submit" id="btn-submit-roster" class="btn-primary full-width">Gabung Roster</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- FILTER & TAMPILAN DAFTAR ROSTER PER TEAM -->
+        <div class="roster-display-header">
+          <h3>Daftar Roster Terdaftar</h3>
+          <div class="filter-box">
+            <label for="filter-team">Filter Team:</label>
+            <select id="filter-team" onchange="renderRosters()">
+              <option value="ALL">Semua Team</option>
+            </select>
+            <button type="button" class="btn-refresh" onclick="loadAllData()">Refresh Data</button>
+          </div>
+        </div>
+
+        <div id="roster-container" class="roster-teams-wrapper">
+          <div class="card-box empty-state">Memuat data roster dari server...</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- HALAMAN TOOLS: DRAFT PICK SIMULATOR -->
+  <main id="page-tools" class="page">
+    <section class="tools-section">
+      <div class="container">
+        <div class="tools-header">
+          <div>
+            <h2 class="section-title tools-title">DRAFT PICK <span class="text-red">SIMULATOR</span></h2>
+            <p class="tools-desc">Simulasi ban & pick hero untuk latihan strategi tim ITS sebelum scrim atau turnamen.</p>
+          </div>
+          <a href="https://tsundzu132.github.io/hok-draft-simulator/" target="_blank" rel="noopener noreferrer" class="btn-primary">
+            Buka Layar Penuh &#8599;
+          </a>
+        </div>
+
+        <div class="iframe-container">
+          <iframe 
+            src="https://tsundzu132.github.io/hok-draft-simulator/" 
+            title="HOK Draft Pick Simulator"
+            loading="lazy"
+            allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <div class="footer-brand">
+        <img src="its-logo.jpeg" alt="ITS Footer Logo" class="footer-logo">
+        <div>
+          <h4>ITS — INTERNATIONAL SOCIETY</h4>
+          <p>Solidarity, Competitive, & Victory.</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="#home" onclick="switchPage('home'); return false;">Home</a>
+        <a href="#roster" onclick="switchPage('roster'); return false;">Roster & Team</a>
+        <a href="#tools" onclick="switchPage('tools'); return false;">Draft Tools</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 ITS (International Society) Community. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    const SUPABASE_URL = 'https://jtqcsqtlkjggocrxbzmi.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_ET94r7HjL3jP3BjvlE6JDg_yRX9ey1Z';
+
+    let db = null;
+    const isConfigured = SUPABASE_URL.startsWith('http') && !SUPABASE_ANON_KEY.includes('ISI_DENGAN');
+
+    if (isConfigured) {
+      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    } else {
+      document.getElementById('config-warning').style.display = 'block';
+    }
+
+    let teams = [];
+    let rosters = [];
+
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function toggleMobileMenu() {
+      const navLinks = document.getElementById('nav-links');
+      const menuToggle = document.getElementById('menu-toggle');
+      navLinks.classList.toggle('open');
+      menuToggle.classList.toggle('active');
+    }
+
+    function switchPage(pageName) {
+      document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+
+      const targetPage = document.getElementById('page-' + pageName);
+      const targetBtn = document.getElementById('btn-' + pageName);
+
+      if (targetPage) targetPage.classList.add('active');
+      if (targetBtn) targetBtn.classList.add('active');
+
+      const navLinks = document.getElementById('nav-links');
+      const menuToggle = document.getElementById('menu-toggle');
+      if (navLinks) navLinks.classList.remove('open');
+      if (menuToggle) menuToggle.classList.remove('active');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Ambil semua data Teams & Rosters dari Supabase
+    async function loadAllData() {
+      if (!db) {
+        document.getElementById('active-teams-badges').innerHTML =
+          '<span style="color:#ff4d4d; font-size:0.85rem;">Supabase belum dikonfigurasi.</span>';
+        document.getElementById('roster-container').innerHTML =
+          '<div class="card-box empty-state">Hubungkan Supabase terlebih dahulu untuk memuat data online.</div>';
+        return;
+      }
+
+      try {
+        const [teamsRes, rostersRes] = await Promise.all([
+          db.from('teams').select('*').order('created_at', { ascending: true }),
+          db.from('rosters').select('*').order('created_at', { ascending: true })
+        ]);
+
+        if (teamsRes.error) throw teamsRes.error;
+        if (rostersRes.error) throw rostersRes.error;
+
+        teams = teamsRes.data.map(item => item.name);
+        rosters = rostersRes.data;
+
+        renderTeams();
+        renderRosters();
+      } catch (err) {
+        console.error('Gagal mengambil data:', err.message);
+        document.getElementById('roster-container').innerHTML =
+          '<div class="card-box empty-state" style="color:#ff4d4d;">Gagal memuat data dari Supabase: ' + escapeHTML(err.message) + '</div>';
+      }
+    }
+
+    function renderTeams() {
+      const selectTeam = document.getElementById('select-team');
+      const filterTeam = document.getElementById('filter-team');
+      const badgesContainer = document.getElementById('active-teams-badges');
+
+      const currentFilter = filterTeam.value;
+
+      selectTeam.innerHTML = '<option value="">-- Pilih Team --</option>';
+      filterTeam.innerHTML = '<option value="ALL">Semua Team</option>';
+      badgesContainer.innerHTML = '';
+
+      if (teams.length === 0) {
+        badgesContainer.innerHTML = '<span style="color:#a1a1aa; font-size:0.85rem;">Belum ada team. Silakan buat team baru.</span>';
+      }
+
+      teams.forEach((teamName) => {
+        const opt1 = document.createElement('option');
+        opt1.value = teamName;
+        opt1.textContent = teamName;
+        selectTeam.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = teamName;
+        opt2.textContent = teamName;
+        filterTeam.appendChild(opt2);
+
+        const badge = document.createElement('span');
+        badge.className = 'team-badge';
+        badge.innerHTML = `
+          ${escapeHTML(teamName)}
+          <button type="button" class="delete-team-btn" title="Hapus Team" onclick="deleteTeam('${escapeHTML(teamName).replace(/'/g, "\\'")}')">&times;</button>
+        `;
+        badgesContainer.appendChild(badge);
+      });
+
+      if (teams.includes(currentFilter)) {
+        filterTeam.value = currentFilter;
+      }
+    }
+
+    // Simpan Team Baru ke Supabase
+    document.getElementById('form-team').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (!db) return alert('Isi SUPABASE_URL dan SUPABASE_ANON_KEY terlebih dahulu!');
+
+      const input = document.getElementById('team-name');
+      const btn = document.getElementById('btn-submit-team');
+      const newTeam = input.value.trim();
+
+      if (!newTeam) return;
+
+      const isDuplicate = teams.some(t => t.toLowerCase() === newTeam.toLowerCase());
+      if (isDuplicate) {
+        alert('Team "' + newTeam + '" sudah terdaftar!');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      const { error } = await db.from('teams').insert([{ name: newTeam }]);
+
+      btn.disabled = false;
+      btn.textContent = '+ Tambah Team';
+
+      if (error) {
+        alert('Gagal menambah team: ' + error.message);
+        return;
+      }
+
+      input.value = '';
+      await loadAllData();
+      document.getElementById('select-team').value = newTeam;
+    });
+
+    // Hapus Team dari Supabase
+    async function deleteTeam(teamName) {
+      if (!db) return;
+      if (!confirm('Hapus team "' + teamName + '" beserta seluruh data roster di dalamnya?')) return;
+
+      const { error } = await db.from('teams').delete().eq('name', teamName);
+      if (error) {
+        alert('Gagal menghapus team: ' + error.message);
+        return;
+      }
+
+      await loadAllData();
+    }
+
+    // Simpan Roster Baru ke Supabase
+    document.getElementById('form-roster').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (!db) return alert('Isi SUPABASE_URL dan SUPABASE_ANON_KEY terlebih dahulu!');
+
+      const team = document.getElementById('select-team').value;
+      const role = document.getElementById('select-role').value;
+      const nickname = document.getElementById('nickname').value.trim();
+      const uid = document.getElementById('uid').value.trim();
+      const gameId = document.getElementById('game-id').value.trim();
+      const noWa = document.getElementById('no-wa').value.trim();
+      const discordId = document.getElementById('discord-id').value.trim();
+
+      if (!team || !role || !nickname || !uid || !gameId || !noWa || !discordId) {
+        alert('Harap lengkapi semua data pendaftaran roster!');
+        return;
+      }
+
+      const btn = document.getElementById('btn-submit-roster');
+      btn.disabled = true;
+      btn.textContent = 'Mendaftarkan...';
+
+      const { error } = await db.from('rosters').insert([{
+        team_name: team,
+        role: role,
+        nickname: nickname,
+        uid: uid,
+        game_id: gameId,
+        no_wa: noWa,
+        discord_id: discordId
+      }]);
+
+      btn.disabled = false;
+      btn.textContent = 'Gabung Roster';
+
+      if (error) {
+        alert('Gagal mendaftar roster: ' + error.message);
+        return;
+      }
+
+      this.reset();
+      await loadAllData();
+      alert('Berhasil bergabung ke team ' + team + ' sebagai ' + role + '!');
+    });
+
+    // Hapus Anggota Roster dari Supabase
+    async function deleteMember(memberId) {
+      if (!db) return;
+      if (!confirm('Hapus anggota roster ini?')) return;
+
+      const { error } = await db.from('rosters').delete().eq('id', memberId);
+      if (error) {
+        alert('Gagal menghapus anggota: ' + error.message);
+        return;
+      }
+
+      await loadAllData();
+    }
+
+    function renderRosters() {
+      const container = document.getElementById('roster-container');
+      const selectedFilter = document.getElementById('filter-team').value;
+
+      container.innerHTML = '';
+
+      const teamsToDisplay = selectedFilter === 'ALL'
+        ? teams
+        : teams.filter(t => t === selectedFilter);
+
+      if (teamsToDisplay.length === 0) {
+        container.innerHTML = '<div class="card-box empty-state">Belum ada team yang dibuat. Buat team baru di form sebelah kiri atas.</div>';
+        return;
+      }
+
+      const roleOrder = ['Clash Lane', 'Jungle', 'Mid Lane', 'Farm Lane', 'Roam'];
+
+      teamsToDisplay.forEach(teamName => {
+        const teamMembers = rosters
+          .filter(r => r.team_name === teamName)
+          .sort((a, b) => roleOrder.indexOf(a.role) - roleOrder.indexOf(b.role));
+
+        const card = document.createElement('div');
+        card.className = 'team-roster-card';
+
+        let tableContent = '';
+        if (teamMembers.length === 0) {
+          tableContent = '<div class="empty-state">Belum ada roster yang bergabung di <strong>' + escapeHTML(teamName) + '</strong>.</div>';
+        } else {
+          const rows = teamMembers.map(m => `
+            <tr>
+              <td><span class="role-pill">${escapeHTML(m.role)}</span></td>
+              <td><strong>${escapeHTML(m.nickname)}</strong></td>
+              <td>${escapeHTML(m.uid)}</td>
+              <td>${escapeHTML(m.game_id)}</td>
+              <td>${escapeHTML(m.no_wa)}</td>
+              <td>${escapeHTML(m.discord_id)}</td>
+              <td>
+                <button type="button" class="btn-delete-member" onclick="deleteMember(${m.id})">Hapus</button>
+              </td>
+            </tr>
+          `).join('');
+
+          tableContent = `
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Role</th>
+                    <th>Nick Name</th>
+                    <th>UID</th>
+                    <th>ID</th>
+                    <th>No WA</th>
+                    <th>Discord ID</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="team-card-header">
+            <h4>${escapeHTML(teamName)}</h4>
+            <span class="member-count">${teamMembers.length} Roster</span>
+          </div>
+          ${tableContent}
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    // Muat data saat halaman pertama kali dibuka
+    loadAllData();
+  </script>
+</body>
+</html>
